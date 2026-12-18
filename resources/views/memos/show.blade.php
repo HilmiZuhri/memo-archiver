@@ -99,6 +99,36 @@
                 </x-ui.card>
             @endif
 
+            @if ($memo->extraction && is_array($memo->extraction->extracted_data))
+                <x-ui.card title="Hasil Identifikasi Metadata Otomatis"
+                           subtitle="Template: {{ $memo->extraction->parser_template ?? 'unknown' }}">
+                    <dl class="grid gap-3 text-xs sm:grid-cols-2">
+                        @foreach ([
+                            'memo_number' => 'Nomor Memo',
+                            'memo_date' => 'Tanggal Memo',
+                            'subject' => 'Perihal / Subject',
+                            'sender' => 'Pengirim / From',
+                            'recipient' => 'Penerima / To',
+                            'notes' => 'Keterangan / Notes',
+                        ] as $key => $label)
+                            @php
+                                $val = $memo->extraction->extracted_data[$key] ?? null;
+                            @endphp
+                            <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 @if (in_array($key, ['subject', 'notes'])) sm:col-span-2 @endif">
+                                <dt class="font-medium text-slate-500">{{ $label }}</dt>
+                                <dd class="mt-1 font-medium text-slate-900">
+                                    @if ($val)
+                                        {{ $val }}
+                                    @else
+                                        <span class="font-normal text-slate-400 italic">Tidak ditemukan — perlu diisi manual</span>
+                                    @endif
+                                </dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </x-ui.card>
+            @endif
+            
             @if ($memo->extraction?->raw_text)
                 <x-ui.card title="Hasil Ekstraksi Teks Mentah"
                            subtitle="Diekstrak pada {{ $memo->extraction->extracted_at?->format('d M Y H:i') }}">

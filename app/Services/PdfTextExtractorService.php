@@ -7,6 +7,7 @@ use App\Enums\MemoStatus;
 use App\Exceptions\PdfExtractionException;
 use App\Models\Memo;
 use App\Models\MemoExtraction;
+use App\Services\MetadataParser\MetadataParserService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -16,6 +17,7 @@ class PdfTextExtractorService
 {
     public function __construct(
         private readonly ActivityLoggerService $activityLogger,
+        private readonly MetadataParserService $metadataParser,
     ) {}
 
     public function extractAndStore(Memo $memo): MemoExtraction
@@ -49,29 +51,38 @@ class PdfTextExtractorService
 
             if ($nonWhitespaceLength < $minLength) {
                 throw new PdfExtractionException(
-                    'Dokumen PDF tidak memiliki teks digital yang cukup untuk dibaca (kemungkinan berupa PDF hasil scan/gambar tanpa teks).'
+                    'Dokumen PDF tidak memiliki teks digital yang dapat dibaca (kemungkinan berupa PDF hasil scan/gambar tanpa teks).'
                 );
             }
 
-            return DB::transaction(function () use ($memo, $normalizedText) {
+            $parsedMetadata = $this->metadataParser->parse($normalizedText);
+
+            return DB::transaction(function () use ($memo, $normalizedText, $parsedMetadata) {
                 $extraction = MemoExtraction::updateOrCreate(
                     ['memo_id' => $memo->id],
                     [
                         'raw_text' => $normalizedText,
+                        'extracted_data' => $parsedMetadata->toArray(),
+                        'parser_template' => $parsedMetadata->templateName,
                         'extracted_at' => now(),
                     ]
                 );
 
-                $memo->update([
-                    'status' => MemoStatus::NEEDS_REVIEW,
-                    'error_message' => null,
-                ]);
+                $prefill = $this->buildSafePrefill($memo, $parsedMetadata->toArray());
+                $prefill['status'] = MemoStatus::NEEDS_REVIEW;
+                $prefill['error_message'] = null;
+
+                $memo->update($prefill);
 
                 $this->activityLogger->log(
                     ActivityAction::MEMO_EXTRACTED,
-                    "Ekstraksi teks berhasil untuk {$memo->original_filename}",
+                    "Ekstraksi teks & metadata ({$parsedMetadata->templateName}) selesai untuk {$memo->original_filename}",
                     $memo,
-                    ['text_length' => mb_strlen($normalizedText)]
+                    [
+                        'text_length' => mb_strlen($normalizedText),
+                        'parser_template' => $parsedMetadata->templateName,
+                        'filled_fields' => $parsedMetadata->filledFieldsCount(),
+                    ]
                 );
 
                 return $extraction;
@@ -98,10 +109,8 @@ class PdfTextExtractorService
             $text = mb_convert_encoding($text, 'UTF-8', 'UTF-8, ISO-8859-1, Windows-1252');
         }
 
-        // Ganti non-breaking space dan samakan line ending
         $text = str_replace(["\u{00A0}", "\r\n", "\r"], [' ', "\n", "\n"], $text);
 
-        // Rapikan spasi berlebih per baris tanpa menghilangkan struktur baris
         $lines = explode("\n", $text);
         $lines = array_map(
             fn (string $line) => trim((string) preg_replace('/[ \t]+/u', ' ', $line)),
@@ -109,10 +118,38 @@ class PdfTextExtractorService
         );
 
         $cleaned = implode("\n", $lines);
-        // Kurangi baris kosong berturut-turut lebih dari 2
         $cleaned = (string) preg_replace("/\n{3,}/", "\n\n", $cleaned);
 
         return trim($cleaned);
+    }
+
+    /**
+     * @param  array<string, string|null>  $extracted
+     * @return array<string, mixed>
+     */
+    private function buildSafePrefill(Memo $memo, array $extracted): array
+    {
+        $prefill = [];
+
+        foreach (['subject', 'sender', 'recipient', 'memo_date', 'notes'] as $field) {
+            if (empty($memo->{$field}) && ! empty($extracted[$field])) {
+                $prefill[$field] = $extracted[$field];
+            }
+        }
+
+        // Lindungi unique constraint: hanya isi memo_number jika belum dipakai arsip lain
+        if (empty($memo->memo_number) && ! empty($extracted['memo_number'])) {
+            $duplicateExists = Memo::query()
+                ->where('memo_number', $extracted['memo_number'])
+                ->where('id', '!=', $memo->id)
+                ->exists();
+
+            if (! $duplicateExists) {
+                $prefill['memo_number'] = $extracted['memo_number'];
+            }
+        }
+
+        return $prefill;
     }
 
     private function markAsFailed(Memo $memo, string $message): void
