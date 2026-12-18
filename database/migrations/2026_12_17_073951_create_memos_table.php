@@ -23,6 +23,11 @@ return new class extends Migration
             $table->date('memo_date')->nullable();
             $table->text('notes')->nullable();
 
+            $table->string('original_filename', 255)->nullable();
+            $table->string('file_path', 500)->nullable();
+            $table->unsignedBigInteger('file_size')->nullable();
+            $table->string('file_hash', 64)->nullable();
+
             $table->string('status', 30)->default(MemoStatus::UPLOADED->value)->index();
             $table->text('error_message')->nullable();
 

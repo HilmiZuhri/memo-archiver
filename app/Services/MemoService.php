@@ -108,8 +108,10 @@ class MemoService
         });
 
         // Hapus file fisik setelah transaksi DB sukses agar tidak terjadi orphan state jika rollback
-        if (! empty($filePath) && Storage::disk('local')->exists($filePath)) {
-            Storage::disk('local')->delete($filePath);
+        $disk = config('memo.storage_disk', 'local');
+
+        if (! empty($filePath) && Storage::disk($disk)->exists($filePath)) {
+            Storage::disk($disk)->delete($filePath);
         }
     }
 

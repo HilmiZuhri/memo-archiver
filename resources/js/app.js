@@ -28,6 +28,10 @@ import {
     Mail,
     User,
     FolderOpen,
+    Download,
+    RefreshCw,
+    FileCheck,
+    ExternalLink,
 } from 'lucide';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -61,6 +65,10 @@ document.addEventListener('DOMContentLoaded', () => {
             Mail,
             User,
             FolderOpen,
+            Download,
+            RefreshCw,
+            FileCheck,
+            ExternalLink,
         },
     });
 
