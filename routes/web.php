@@ -1,38 +1,38 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MemoController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('pages.placeholder', [
-        'title' => 'Dashboard',
-        'subtitle' => 'Ringkasan aktivitas dan statistik pengarsipan memo',
-    ]);
-})->name('dashboard');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
+});
 
-Route::get('/memos/upload', function () {
-    return view('pages.placeholder', [
-        'title' => 'Upload Memo',
-        'subtitle' => 'Unggah dokumen PDF untuk ekstraksi metadata otomatis',
-    ]);
-})->name('memos.upload');
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-Route::get('/memos', function () {
-    return view('pages.placeholder', [
-        'title' => 'Memo Archives',
-        'subtitle' => 'Daftar seluruh arsip memo perusahaan',
-    ]);
-})->name('memos.index');
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-Route::get('/activity-logs', function () {
-    return view('pages.placeholder', [
-        'title' => 'Activity Logs',
-        'subtitle' => 'Riwayat aktivitas pengelolaan dokumen memo',
-    ]);
-})->name('activity-logs.index');
+    // Placeholder Upload Memo (akan diimplementasikan pada Tahap 4)
+    Route::get('/memos/upload', function () {
+        return view('pages.placeholder', [
+            'title' => 'Upload Memo',
+            'subtitle' => 'Fitur upload PDF dan ekstraksi teks akan diimplementasikan pada Tahap 4',
+        ]);
+    })->name('memos.upload');
 
-Route::get('/settings', function () {
-    return view('pages.placeholder', [
-        'title' => 'Settings',
-        'subtitle' => 'Pengaturan format kolom ekspor dan preferensi sistem',
-    ]);
-})->name('settings.index');
+    Route::resource('memos', MemoController::class);
+
+    Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
+
+    // Placeholder Settings (akan dilengkapi pada Tahap 7)
+    Route::get('/settings', function () {
+        return view('pages.placeholder', [
+            'title' => 'Settings',
+            'subtitle' => 'Pengaturan kolom ekspor spreadsheet akan diimplementasikan pada Tahap 7',
+        ]);
+    })->name('settings.index');
+});

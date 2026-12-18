@@ -16,10 +16,21 @@ import {
     ShieldCheck,
     Database,
     ChevronRight,
+    Plus,
+    Eye,
+    Pencil,
+    Trash2,
+    Clock,
+    Calendar,
+    ArrowLeft,
+    BarChart3,
+    Lock,
+    Mail,
+    User,
+    FolderOpen,
 } from 'lucide';
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Render hanya ikon yang digunakan agar bundle Vite tetap ringan
     createIcons({
         icons: {
             LayoutDashboard,
@@ -38,10 +49,21 @@ document.addEventListener('DOMContentLoaded', () => {
             ShieldCheck,
             Database,
             ChevronRight,
+            Plus,
+            Eye,
+            Pencil,
+            Trash2,
+            Clock,
+            Calendar,
+            ArrowLeft,
+            BarChart3,
+            Lock,
+            Mail,
+            User,
+            FolderOpen,
         },
     });
 
-    // Toggle sidebar pada perangkat mobile/tablet
     const sidebar = document.getElementById('app-sidebar');
     const backdrop = document.getElementById('sidebar-backdrop');
     const openBtn = document.getElementById('sidebar-open-btn');

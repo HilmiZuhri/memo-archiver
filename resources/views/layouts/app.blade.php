@@ -58,7 +58,7 @@
 
                 <x-sidebar-link :href="route('memos.index')"
                                 icon="archive"
-                                :active="request()->routeIs('memos.index')">
+                                :active="request()->routeIs('memos.index', 'memos.show', 'memos.edit', 'memos.create')">
                     Memo Archives
                 </x-sidebar-link>
 
@@ -82,14 +82,28 @@
             </nav>
 
             {{-- Sidebar Footer --}}
-            <div class="border-t border-slate-200 p-4">
-                <div class="flex items-center gap-2.5 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-                    <i data-lucide="shield-check" class="h-4 w-4 shrink-0 text-emerald-600"></i>
-                    <div class="min-w-0">
-                        <p class="truncate font-medium text-slate-800">Internal Archive</p>
-                        <p class="truncate text-[11px] text-slate-500">TiDB Cloud Connected</p>
+            <div class="border-t border-slate-200 p-4 space-y-3">
+                @auth
+                    <div class="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2">
+                        <div class="flex min-w-0 items-center gap-2.5">
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-700">
+                                <i data-lucide="user" class="h-4 w-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="truncate text-xs font-semibold text-slate-800">{{ auth()->user()->name }}</p>
+                                <p class="truncate text-[11px] text-slate-500">{{ auth()->user()->email }}</p>
+                            </div>
+                        </div>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit"
+                                    title="Keluar"
+                                    class="rounded-md p-1.5 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700">
+                                <i data-lucide="log-out" class="h-4 w-4"></i>
+                            </button>
+                        </form>
                     </div>
-                </div>
+                @endauth
             </div>
         </aside>
 
