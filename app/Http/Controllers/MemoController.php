@@ -8,21 +8,27 @@ use App\Models\Memo;
 use App\Services\MemoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use App\Services\MemoFilterService;
+use Illuminate\Http\Request;
 
 class MemoController extends Controller
 {
     public function __construct(
         private readonly MemoService $memoService,
+        private readonly MemoFilterService $filterService,
     ) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $memos = Memo::query()
-            ->with(['uploader:id,name', 'approver:id,name'])
-            ->latest('created_at')
-            ->paginate(15);
+        $filters = $this->filterService->extractFilters($request);
+        $hasActiveFilters = $this->filterService->hasActiveFilters($filters);
 
-        return view('memos.index', compact('memos'));
+        $memos = $this->filterService
+            ->buildQuery($filters)
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('memos.index', compact('memos', 'filters', 'hasActiveFilters'));
     }
 
     public function create(): View

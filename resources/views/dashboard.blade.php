@@ -15,7 +15,8 @@
 @section('content')
     {{-- KPI Cards --}}
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
+        <a href="{{ route('memos.index', ['status' => 'approved']) }}"
+           class="block rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition-colors hover:border-slate-300">
             <div class="flex items-center justify-between">
                 <p class="text-xs font-medium text-slate-500">Berhasil Diarsipkan</p>
                 <div class="rounded-lg bg-emerald-50 p-2 text-emerald-600">
@@ -24,9 +25,10 @@
             </div>
             <p class="mt-3 text-2xl font-bold text-slate-900">{{ number_format($kpis['approved']) }}</p>
             <p class="mt-1 text-xs text-slate-500">Status <span class="font-medium text-emerald-700">approved</span></p>
-        </div>
+        </a>
 
-        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
+        <a href="{{ route('memos.index', ['status' => 'uploaded']) }}"
+           class="block rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition-colors hover:border-slate-300">
             <div class="flex items-center justify-between">
                 <p class="text-xs font-medium text-slate-500">Baru Diunggah</p>
                 <div class="rounded-lg bg-sky-50 p-2 text-sky-600">
@@ -35,9 +37,10 @@
             </div>
             <p class="mt-3 text-2xl font-bold text-slate-900">{{ number_format($kpis['uploaded']) }}</p>
             <p class="mt-1 text-xs text-slate-500">Menunggu proses ekstraksi</p>
-        </div>
+        </a>
 
-        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
+        <a href="{{ route('memos.index', ['status' => 'needs_review']) }}"
+           class="block rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition-colors hover:border-slate-300">
             <div class="flex items-center justify-between">
                 <p class="text-xs font-medium text-slate-500">Membutuhkan Review</p>
                 <div class="rounded-lg bg-amber-50 p-2 text-amber-600">
@@ -46,9 +49,10 @@
             </div>
             <p class="mt-3 text-2xl font-bold text-slate-900">{{ number_format($kpis['needs_review']) }}</p>
             <p class="mt-1 text-xs text-slate-500">Menunggu verifikasi staf</p>
-        </div>
+        </a>
 
-        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
+        <a href="{{ route('memos.index', $kpis['failed'] > 0 ? ['status' => 'failed'] : []) }}"
+           class="block rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition-colors hover:border-slate-300">
             <div class="flex items-center justify-between">
                 <p class="text-xs font-medium text-slate-500">Total Dokumen Memo</p>
                 <div class="rounded-lg bg-slate-100 p-2 text-slate-700">
@@ -63,7 +67,7 @@
                     Semua dokumen dalam kondisi baik
                 @endif
             </p>
-        </div>
+        </a>
     </div>
 
     <div class="grid gap-6 lg:grid-cols-3">

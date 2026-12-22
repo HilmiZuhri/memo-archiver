@@ -35,6 +35,12 @@ import {
     ClipboardCheck,
     Save,
     Check,
+    Search,
+    SlidersHorizontal,
+    FileSpreadsheet,
+    RotateCcw,
+    ArrowUp,
+    ArrowDown,
 } from 'lucide';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -75,6 +81,12 @@ document.addEventListener('DOMContentLoaded', () => {
             ClipboardCheck,
             Save,
             Check,
+            Search,
+            SlidersHorizontal,
+            FileSpreadsheet,
+            RotateCcw,
+            ArrowUp,
+            ArrowDown,
         },
     });
 
