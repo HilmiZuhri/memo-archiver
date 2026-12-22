@@ -32,6 +32,9 @@ import {
     RefreshCw,
     FileCheck,
     ExternalLink,
+    ClipboardCheck,
+    Save,
+    Check,
 } from 'lucide';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -69,6 +72,9 @@ document.addEventListener('DOMContentLoaded', () => {
             RefreshCw,
             FileCheck,
             ExternalLink,
+            ClipboardCheck,
+            Save,
+            Check,
         },
     });
 

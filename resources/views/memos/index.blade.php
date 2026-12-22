@@ -76,6 +76,13 @@
                                 </td>
                                 <td class="px-6 py-4 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1">
+                                        @if ($memo->status !== \App\Enums\MemoStatus::APPROVED)
+                                            <a href="{{ route('memos.review', $memo) }}"
+                                               title="Review & Setujui"
+                                               class="rounded-md p-1.5 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700">
+                                                <i data-lucide="clipboard-check" class="h-4 w-4"></i>
+                                            </a>
+                                        @endif
                                         <a href="{{ route('memos.show', $memo) }}"
                                            title="Detail"
                                            class="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900">

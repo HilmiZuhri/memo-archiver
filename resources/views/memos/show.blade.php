@@ -29,6 +29,14 @@
             </form>
         @endif
 
+        @if ($memo->status !== \App\Enums\MemoStatus::APPROVED)
+            <a href="{{ route('memos.review', $memo) }}"
+               class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-emerald-700">
+                <i data-lucide="clipboard-check" class="h-4 w-4"></i>
+                <span>Review &amp; Setujui</span>
+            </a>
+        @endif
+
         <a href="{{ route('memos.edit', $memo) }}"
            class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800">
             <i data-lucide="pencil" class="h-4 w-4"></i>

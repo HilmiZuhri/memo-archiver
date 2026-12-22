@@ -32,7 +32,7 @@ class PdfUploadAndExtractionTest extends TestCase
         $this->assertSame('memo-uji.pdf', $memo->original_filename);
         Storage::disk('local')->assertExists($memo->file_path);
 
-        $response->assertRedirect(route('memos.show', $memo));
+        $response->assertRedirect(route('memos.review', $memo));
 
         $this->assertDatabaseHas('memo_extractions', [
             'memo_id' => $memo->id,

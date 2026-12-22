@@ -32,8 +32,8 @@ class MemoUploadController extends Controller
             $this->extractorService->extractAndStore($memo);
 
             return redirect()
-                ->route('memos.show', $memo)
-                ->with('success', 'Dokumen PDF berhasil diunggah dan teks berhasil diekstrak.');
+                ->route('memos.review', $memo)
+                ->with('success', 'Dokumen PDF berhasil diunggah dan diekstrak. Silakan periksa dan setujui metadata di bawah ini.');
         } catch (PdfExtractionException $e) {
             return redirect()
                 ->route('memos.show', $memo)
@@ -53,8 +53,8 @@ class MemoUploadController extends Controller
             $this->extractorService->extractAndStore($memo);
 
             return redirect()
-                ->route('memos.show', $memo)
-                ->with('success', 'Proses ekstraksi ulang teks PDF berhasil.');
+                ->route('memos.review', $memo)
+                ->with('success', 'Ekstraksi ulang berhasil. Silakan periksa metadata hasil ekstraksi.');
         } catch (PdfExtractionException $e) {
             return redirect()
                 ->route('memos.show', $memo)
