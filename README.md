@@ -1,58 +1,45 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Memo Archive System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web mandiri berbasis **Laravel 13** untuk mengotomatisasi pengarsipan dokumen memo internal perusahaan dalam format PDF digital — mulai dari unggah file, ekstraksi teks, identifikasi metadata otomatis, pemeriksaan (*human-in-the-loop*), deteksi duplikasi, pencarian & filter, hingga ekspor ke **Excel (`.xlsx`)** dan **CSV (`.csv`)**.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Dashboard:** KPI ringkasan status arsip (*Approved, Uploaded, Needs Review, Total/Failed*), grafik pengarsipan bulanan per tahun, dan daftar aktivitas terbaru.
+- **Upload PDF Aman:** Validasi server-side (ekstensi, MIME type, ukuran maks. 10 MB, dan *magic header* `%PDF-`), pratinjau langsung sebelum unggah, dan penyimpanan privat non-publik berbasis UUID + hash SHA-256.
+- **Ekstraksi Teks PDF Digital:** Menggunakan `smalot/pdfparser` dengan normalisasi teks serta penanganan error untuk PDF scan tanpa teks, PDF terproteksi kata sandi, dan PDF rusak (tanpa OCR pada versi awal).
+- **Parser Metadata Modular:** Engine berbasis template & Regex (`StandardLabelMemoTemplate`, `CorporateHeaderMemoTemplate`) untuk mengekstrak *Nomor Memo, Perihal, Pengirim, Penerima, Tanggal Memo,* dan *Keterangan*. Field yang tidak ditemukan dibiarkan kosong.
+- **Review & Approval Split-Screen:** Form koreksi metadata berdampingan dengan tab **Pratinjau PDF** (berbasis Blob URL agar bebas pencegatan ekstensi download manager seperti IDM) dan **Teks Hasil Ekstraksi**. Mendukung *Simpan Draft* maupun pengisian manual untuk dokumen scan.
+- **Duplicate Detection Berlapis:** Pengecekan *real-time* nomor memo, peringatan file PDF identik (`file_hash`), serta proteksi akhir `UNIQUE (memo_number)` dalam transaksi database.
+- **Search & Multi-Filter:** Pencarian umum serta filter spesifik berdasarkan nomor memo, perihal, pengirim, penerima, tanggal spesifik, rentang tanggal, dan status arsip dengan *pagination*.
+- **Export Excel & CSV Kustom:** Menggunakan `openspout/openspout` secara *chunked* dengan proteksi *CSV Formula Injection*. Urutan, pilihan, dan nama header kolom dapat disesuaikan di menu **Settings**.
+- **Audit Trail:** Seluruh aktivitas penting tercatat pada halaman **Activity Logs** dengan filter aksi & pencarian.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Stack Teknologi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **Backend:** PHP 8.3+, Laravel 13, Eloquent ORM
+- **Frontend:** Blade, Tailwind CSS v4, Vite, Vanilla JavaScript, Lucide Icons
+- **Database:** TiDB Cloud (driver `mysql` dengan koneksi TLS/SSL)
+- **PDF Processing:** `smalot/pdfparser`
+- **Export:** `openspout/openspout` (`^4.28`)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Persyaratan Sistem
 
-## Agentic Development
+- PHP >= 8.3 (ekstensi: `pdo_mysql`, `openssl`, `mbstring`, `fileinfo`, `xml`, `zip`)
+- Composer 2.x
+- Node.js >= 20 & npm
+- Cluster **TiDB Cloud** (Starter/Serverless atau Dedicated)
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+---
 
-```bash
-composer require laravel/boost --dev
+## Panduan Instalasi & Konfigurasi
 
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+1. **Install dependency:**
+   ```bash
+   composer install
+   npm install

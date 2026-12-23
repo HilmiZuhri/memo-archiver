@@ -6,9 +6,43 @@
 
 @section('content')
     <x-ui.card :padding="false">
+        <form method="GET" action="{{ route('activity-logs.index') }}" class="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center">
+            <div class="relative flex-1">
+                <i data-lucide="search" class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+                <input type="text"
+                       name="q"
+                       value="{{ $keyword }}"
+                       placeholder="Cari deskripsi aktivitas atau nama pengguna..."
+                       class="block w-full rounded-lg border border-slate-300 bg-white py-2 pr-3.5 pl-9 text-sm text-slate-900 focus:border-slate-900 focus:outline-none">
+            </div>
+
+            <select name="action"
+                    class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-slate-900 focus:outline-none">
+                <option value="">Semua Aksi</option>
+                @foreach (\App\Enums\ActivityAction::cases() as $actionOpt)
+                    <option value="{{ $actionOpt->value }}" @selected($actionFilter === $actionOpt->value)>
+                        {{ $actionOpt->label() }}
+                    </option>
+                @endforeach
+            </select>
+
+            <button type="submit"
+                    class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">
+                Filter
+            </button>
+
+            @if ($actionFilter !== '' || $keyword !== '')
+                <a href="{{ route('activity-logs.index') }}"
+                   class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-600 hover:bg-slate-50"
+                   title="Reset Filter">
+                    <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+                </a>
+            @endif
+        </form>
+
         @if ($logs->isEmpty())
             <div class="p-10 text-center text-sm text-slate-500">
-                Belum ada aktivitas yang tercatat.
+                Tidak ada catatan aktivitas yang sesuai.
             </div>
         @else
             <div class="overflow-x-auto">

@@ -342,5 +342,17 @@
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
+        
+        document.getElementById('delete-modal')?.addEventListener('click', (event) => {
+            if (event.target.id === 'delete-modal') {
+                closeDeleteModal();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                closeDeleteModal();
+            }
+        });
     </script>
 @endsection
